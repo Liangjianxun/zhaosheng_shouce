@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>招生宣传管理系统</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #dbe3ef;
+      --brand: #1262b3;
+      --brand-2: #1f7ab8;
+      --ok: #14804a;
+      --warn: #b7791f;
+      --danger: #c2410c;
+      --soft-blue: #e9f2ff;
+      --soft-teal: #e7f7f5;
+      --soft-amber: #fff5df;
+      --soft-red: #fff0eb;
+      --shadow: 0 16px 36px rgba(24, 39, 75, .08);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+
+    body.large-mode {
+      font-size: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(18, 98, 179, .08), transparent 340px),
+        var(--bg);
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 20px 14px;
+      color: #f4f9ff;
+      background: #1f6ead;
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.13);
+    }
+
+    .brand-mark {
+      position: relative;
+      flex: 0 0 auto;
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, #d8f0ff 0%, #8fc8ff 58%, #4fb6b8 100%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.42), 0 10px 22px rgba(0,0,0,.16);
+    }
+
+    .brand-mark::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      height: 18px;
+      border: 4px solid #0b2f52;
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 10px;
+      width: 28px;
+      height: 18px;
+      background: #0b2f52;
+      clip-path: polygon(50% 0, 100% 42%, 50% 84%, 0 42%);
+      box-shadow: 0 13px 0 -4px rgba(11,47,82,.9);
+    }
+
+    .brand-spark {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: -16px 21px 0 -2px #ffffff;
+    }
+
+    .brand strong { display: block; font-size: 16px; letter-spacing: 0; }
+    .brand span { display: block; margin-top: 4px; color: #d7eafb; font-size: 12px; }
+
+    .nav-group { margin-top: 18px; }
+    .nav-title {
+      padding: 8px 10px;
+      color: #c3dcf4;
+      font-size: 12px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 42px;
+      margin: 3px 0;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 8px;
+      color: #f5faff;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,.16); }
+    .nav-btn.active { color: #ffffff; box-shadow: inset 3px 0 0 #b8e0ff; }
+    .nav-icon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,.16); font-size: 13px; }
+    .nav-count { padding: 2px 7px; border-radius: 999px; color: #185f9f; background: #d7ecff; font-size: 11px; font-weight: 700; }
+
+    main { min-width: 0; padding: 22px; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1 { margin: 0; font-size: 24px; letter-spacing: 0; }
+    body.large-mode h1 { font-size: 30px; }
+    .crumb { margin-top: 7px; color: var(--muted); font-size: 13px; }
+    body.large-mode .crumb { font-size: 16px; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .search {
+      width: min(330px, 42vw);
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    body.large-mode .search { height: 48px; font-size: 18px; }
+
+    .btn {
+      min-height: 38px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    body.large-mode .btn { min-height: 46px; padding: 0 17px; font-size: 18px; }
+    body.large-mode .btn.small { min-height: 38px; padding: 0 13px; font-size: 16px; }
+
+    .btn.primary { border-color: var(--brand); color: #fff; background: var(--brand); }
+    .btn.ghost { background: transparent; }
+    .btn.small { min-height: 30px; padding: 0 9px; font-size: 12px; }
+    .btn:hover { filter: brightness(.98); }
+
+    .grid { display: grid; gap: 16px; }
+    .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .metric {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .metric span { color: var(--muted); font-size: 13px; }
+    .metric strong { display: block; margin-top: 9px; font-size: 27px; }
+    .metric em { display: block; margin-top: 8px; color: var(--brand-2); font-style: normal; font-size: 12px; }
+    body.large-mode .metric span { font-size: 16px; }
+    body.large-mode .metric strong { font-size: 34px; }
+    body.large-mode .metric em { font-size: 15px; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(320px, .8fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    body.large-mode .panel-head h2 { font-size: 22px; }
+    .panel-body { padding: 16px; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow-x: auto;
+    }
+
+    .tab {
+      min-height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 6px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    body.large-mode .tab { min-height: 40px; padding: 0 16px; font-size: 18px; }
+
+    .tab.active { color: var(--brand); background: #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, .08); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    body.large-mode table { font-size: 17px; }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+    body.large-mode th,
+    body.large-mode td { padding: 16px 12px; }
+
+    th { color: var(--muted); background: #f8fafc; font-weight: 700; }
+    tbody tr:hover { background: #f9fbff; }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    body.large-mode .status { min-height: 30px; padding: 0 11px; font-size: 15px; }
+
+    .status.ok { color: var(--ok); background: #e8f6ee; }
+    .status.pending { color: var(--warn); background: var(--soft-amber); }
+    .status.draft { color: var(--muted); background: #eef2f7; }
+    .status.risk { color: var(--danger); background: var(--soft-red); }
+
+    .split-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .mini-card strong { display: block; font-size: 15px; }
+    .mini-card span { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+    .activity-table-wrap {
+      min-height: 415px;
+      overflow-x: auto;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .day {
+      height: 58px;
+      padding: 7px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      position: relative;
+      font-size: 12px;
+    }
+    body.large-mode .day { height: 70px; font-size: 17px; }
+
+    .day.has { border-color: #97c7ff; background: var(--soft-blue); color: var(--brand); font-weight: 800; }
+    .day.has::after {
+      content: attr(data-count);
+      position: absolute;
+      right: 6px;
+      bottom: 5px;
+      display: grid;
+      place-items: center;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--brand);
+      font-size: 11px;
+    }
+
+    .timeline { display: grid; gap: 12px; }
+    .task {
+      display: grid;
+      grid-template-columns: 10px 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dot { width: 10px; height: 10px; margin-top: 5px; border-radius: 999px; background: var(--brand-2); }
+    .task p { margin: 0; font-size: 13px; line-height: 1.45; }
+    .task span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    body.large-mode .task p { font-size: 17px; }
+    body.large-mode .task span { font-size: 15px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field textarea { min-height: 76px; resize: vertical; }
+    .field.wide { grid-column: span 2; }
+    .field.full { grid-column: 1 / -1; }
+
+    .chart {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: 82px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    body.large-mode .bar { grid-template-columns: 96px 1fr 56px; font-size: 18px; }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #edf2f7;
+      overflow: hidden;
+    }
+    body.large-mode .bar-track { height: 13px; }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: #1f7ab8;
+    }
+
+    .resource-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .resource {
+      min-height: 112px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .resource b { display: block; margin-bottom: 8px; }
+    .resource p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+    .hidden { display: none !important; }
+
+    .mobile-nav {
+      display: none;
+      padding: 12px;
+      background: #0b2f52;
+    }
+
+    .accessibility-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .accessibility-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand);
+    }
+
+    body.large-mode .accessibility-toggle {
+      min-height: 46px;
+      font-size: 18px;
+    }
+
+    .mobile-nav select {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.18);
+      color: #fff;
+      background: #123d66;
+    }
+
+    @media (max-width: 1040px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-nav { display: block; }
+      main { padding: 16px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-grid { grid-template-columns: 1fr; }
+      .resource-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { align-items: stretch; flex-direction: column; }
+      .top-actions { justify-content: stretch; }
+      .search { width: 100%; }
+      .metrics, .split-row, .form-grid, .resource-list { grid-template-columns: 1fr; }
+      .field.wide { grid-column: auto; }
+      .panel-body { padding: 12px; overflow-x: auto; }
+      table { min-width: 680px; }
+      .activity-table-wrap { min-height: 415px; }
+      .calendar { min-width: 520px; }
+      .day { height: 50px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-nav">
+    <select id="mobileMenu" aria-label="切换模块"></select>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-label="招生宣传管理系统 logo"><span class="brand-spark"></span></div>
+        <div>
+          <strong>招生宣传管理系统</strong>
+          <span>PC 网页端原型</span>
+        </div>
+      </div>
+      <div class="nav-group" id="nav"></div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">工作台总览</h1>
+          <div class="crumb" id="crumb">招生办管理员 / 全校招生宣传数据</div>
+        </div>
+        <div class="top-actions">
+          <input class="search" id="globalSearch" placeholder="搜索活动、人员、学生、中学">
+          <label class="accessibility-toggle" title="放大页面文字和控件">
+            <input type="checkbox" id="largeModeToggle">
+            <span>大字模式</span>
+          </label>
+          <button class="btn">导出</button>
+          <button class="btn primary" id="mainAction">新增活动</button>
+        </div>
+      </header>
+
+      <section class="grid metrics">
+        <div class="metric"><span>本月招生活动</span><strong>128</strong><em>较上月增加 18 场</em></div>
+        <div class="metric"><span>待审批事项</span><strong>24</strong><em>活动、报名、报销集中处理</em></div>
+        <div class="metric"><span>潜在生源</span><strong>3,826</strong><em>扫码与手动登记汇总</em></div>
+        <div class="metric"><span>共享资源</span><strong>312</strong><em>宣传资料、专家库、问答</em></div>
+      </section>
+
+      <section id="dashboard" class="page">
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>近期招生活动</h2>
+              <div class="tabs" data-tabs="activityType">
+                <button class="tab active" data-filter="all">全部</button>
+                <button class="tab" data-filter="线下活动">线下活动</button>
+                <button class="tab" data-filter="线上活动">线上活动</button>
+                <button class="tab" data-filter="媒体亮相">媒体亮相</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="activity-table-wrap">
+                <table>
+                  <thead><tr><th>活动名称</th><th>类型</th><th>省份</th><th>负责人</th><th>状态</th><th>操作</th></tr></thead>
+                  <tbody id="activityRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>待办事项</h2><button class="btn small">批量审批</button></div>
+            <div class="panel-body">
+              <div class="timeline" id="todoList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>活动日历</h2><button class="btn small">月视图</button></div>
+            <div class="panel-body">
+              <div class="calendar" id="calendar"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>数据趋势</h2><span class="status ok">实时汇总</span></div>
+            <div class="panel-body chart">
+              <div class="bar"><span>山东</span><div class="bar-track"><div class="bar-fill" style="width:86%"></div></div><b>860</b></div>
+              <div class="bar"><span>河南</span><div class="bar-track"><div class="bar-fill" style="width:74%"></div></div><b>740</b></div>
+              <div class="bar"><span>河北</span><div class="bar-track"><div class="bar-fill" style="width:68%"></div></div><b>680</b></div>
+              <div class="bar"><span>江苏</span><div class="bar-track"><div class="bar-fill" style="width:52%"></div></div><b>520</b></div>
+              <div class="bar"><span>浙江</span><div class="bar-track"><div class="bar-fill" style="width:44%"></div></div><b>440</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="team" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>招生队伍管理</h2>
+            <div class="tabs"><button class="tab active">招生人员</button><button class="tab">招生组</button><button class="tab">调用申请</button><button class="tab">登录历史</button></div>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>姓名</label><input placeholder="例如：王老师"></div>
+              <div class="field"><label>手机号</label><input placeholder="用于网页端登录"></div>
+              <div class="field"><label>招生组</label><select><option>山东招生组</option><option>河南招生组</option><option>河北招生组</option></select></div>
+              <div class="field"><label>组内角色</label><select><option>招生老师</option><option>招生组组长</option><option>招办管理员</option></select></div>
+              <div class="field"><label>主部门</label><input placeholder="招生办公室"></div>
+              <div class="field"><label>工号</label><input placeholder="A2026001"></div>
+            </div>
+            <table style="margin-top:16px">
+              <thead><tr><th>姓名</th><th>手机号</th><th>部门</th><th>招生组</th><th>角色</th><th>账号</th><th>二维码</th></tr></thead>
+              <tbody>
+                <tr><td>赵明</td><td>138****0921</td><td>招生办公室</td><td>山东招生组</td><td>组长</td><td><span class="status ok">启用</span></td><td><button class="btn small">查看</button></td></tr>
+                <tr><td>李青</td><td>136****8817</td><td>信息学院</td><td>河南招生组</td><td>招生老师</td><td><span class="status ok">启用</span></td><td><button class="btn small">查看</button></td></tr>
+                <tr><td>陈雨</td><td>139****4472</td><td>材料学院</td><td>河北招生组</td><td>招生老师</td><td><span class="status draft">禁用</span></td><td><button class="btn small">生成</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="activities" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>招生活动管理</h2>
+            <div class="tabs"><button class="tab active">线下活动</button><button class="tab">线上活动</button><button class="tab">媒体亮相</button><button class="tab">宣传动态</button><button class="tab">咨询群</button><button class="tab">活动认领</button></div>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>活动名称</label><input value="重点中学招生宣讲会"></div>
+              <div class="field"><label>活动地点</label><input value="济南市实验中学"></div>
+              <div class="field"><label>活动类型</label><select><option>线下活动</option><option>线上活动</option><option>媒体亮相</option></select></div>
+              <div class="field"><label>所属省份</label><select><option>山东</option><option>河南</option><option>河北</option></select></div>
+              <div class="field"><label>负责人</label><input value="赵明"></div>
+              <div class="field"><label>审批流程</label><select><option>组长审批 - 招办审批</option><option>招办审批</option></select></div>
+              <div class="field full"><label>活动成果</label><textarea placeholder="可记录到场人数、咨询热点、照片材料、快递信息等"></textarea></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="volunteer" class="page hidden">
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>志愿者回母校活动</h2><button class="btn primary">发布活动</button></div>
+            <div class="panel-body">
+              <table>
+                <thead><tr><th>活动名称</th><th>报名时间</th><th>应用配置</th><th>报名</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td>寒假回母校宣传活动</td><td>2026-01-05 至 2026-01-20</td><td>报名、动态、总结、退出</td><td>486 组</td><td><span class="status ok">已发布</span></td></tr>
+                  <tr><td>优秀学子返校分享</td><td>2026-03-01 至 2026-03-15</td><td>报名、材料反馈、通知公告</td><td>128 组</td><td><span class="status pending">配置中</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>应用开关</h2><span class="status draft">网页模拟</span></div>
+            <div class="panel-body split-row">
+              <div class="mini-card"><strong>活动报名</strong><span>报名资料、组员信息、生源省份与毕业高中校验。</span></div>
+              <div class="mini-card"><strong>宣传动态</strong><span>学生提交图文动态，老师和管理员审核查看。</span></div>
+              <div class="mini-card"><strong>活动总结</strong><span>总结报告、附件材料、导出文件包。</span></div>
+              <div class="mini-card"><strong>通知公告</strong><span>按栏目发布活动通知和重要提醒。</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="resources" class="page hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>协同资源共享</h2><button class="btn primary">上传资料</button></div>
+          <div class="panel-body resource-list">
+            <div class="resource"><b>宣传资料</b><p>报考指南、招生宣传片、PPT、PDF 在线浏览与发布撤销。</p></div>
+            <div class="resource"><b>培训资料</b><p>招生政策、咨询话术、业务培训视频，支持老师共建。</p></div>
+            <div class="resource"><b>慕课资源</b><p>按学院、专业、课程分类展示，辅助招生宣传。</p></div>
+            <div class="resource"><b>招生组联系方式</b><p>面向招生人员统一维护省份、组别和咨询电话。</p></div>
+            <div class="resource"><b>专家库</b><p>专家照片、研究方向、可咨询专业和联系方式。</p></div>
+            <div class="resource"><b>知识问答</b><p>招生人员提问、回答和沉淀高频问题。</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="data" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>招生数据汇总</h2>
+            <div class="tabs"><button class="tab active">录取分数</button><button class="tab">专业分数</button><button class="tab">招生计划</button><button class="tab">生源中学</button><button class="tab">新生名单</button></div>
+          </div>
+          <div class="panel-body">
+            <table>
+              <thead><tr><th>年份</th><th>省份</th><th>科类</th><th>专业</th><th>最低分</th><th>计划数</th><th>录取数</th></tr></thead>
+              <tbody>
+                <tr><td>2025</td><td>山东</td><td>综合改革</td><td>计算机类</td><td>628</td><td>42</td><td>42</td></tr>
+                <tr><td>2025</td><td>河南</td><td>理工</td><td>电子信息类</td><td>612</td><td>36</td><td>36</td></tr>
+                <tr><td>2025</td><td>河北</td><td>物理类</td><td>材料类</td><td>598</td><td>28</td><td>28</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="office" class="page hidden">
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>高效办公</h2><button class="btn primary">提交报销</button></div>
+            <div class="panel-body">
+              <table>
+                <thead><tr><th>事项</th><th>提交人</th><th>金额/结果</th><th>流程状态</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td>济南宣讲差旅报销</td><td>赵明</td><td>2,860 元</td><td><span class="status pending">待招办审批</span></td><td><button class="btn small">审批</button></td></tr>
+                  <tr><td>2026 招生总结</td><td>河南招生组</td><td>已上传附件</td><td><span class="status ok">已归档</span></td><td><button class="btn small">查看</button></td></tr>
+                  <tr><td>招生业务考试</td><td>李青</td><td>92 分</td><td><span class="status ok">通过</span></td><td><button class="btn small">答卷</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>开票信息</h2><button class="btn small">编辑</button></div>
+            <div class="panel-body">
+              <div class="mini-card"><strong>学校名称</strong><span>某某大学</span></div>
+              <div class="mini-card" style="margin-top:12px"><strong>纳税人识别号</strong><span>911100000000000000</span></div>
+              <div class="mini-card" style="margin-top:12px"><strong>开户行及账号</strong><span>中国银行某某支行 1000 0000 0000</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="students" class="page hidden">
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>潜在生源管理</h2><button class="btn primary">新增学生</button></div>
+            <div class="panel-body">
+              <table>
+                <thead><tr><th>姓名</th><th>省份</th><th>中学</th><th>意向专业</th><th>来源</th><th>最近回访</th></tr></thead>
+                <tbody>
+                  <tr><td>刘同学</td><td>山东</td><td>济南市实验中学</td><td>计算机类</td><td>扫码登记</td><td>2026-05-06</td></tr>
+                  <tr><td>王同学</td><td>河南</td><td>郑州外国语学校</td><td>电子信息类</td><td>活动录入</td><td>2026-05-03</td></tr>
+                  <tr><td>张同学</td><td>河北</td><td>衡水中学</td><td>材料类</td><td>后台新增</td><td>2026-04-28</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>回访记录</h2><button class="btn small">新增回访</button></div>
+            <div class="panel-body timeline">
+              <div class="task"><span class="dot"></span><p>刘同学家长咨询转专业政策<span>赵明 / 电话回访 / 20 分钟</span></p><button class="btn small">详情</button></div>
+              <div class="task"><span class="dot"></span><p>王同学关注住宿和奖学金<span>李青 / 微信回访 / 已发送资料</span></p><button class="btn small">详情</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="notices" class="page hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>通知公告管理</h2><button class="btn primary">新建公告</button></div>
+          <div class="panel-body">
+            <table>
+              <thead><tr><th>标题</th><th>栏目</th><th>发布范围</th><th>发布时间</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>关于开展 2026 年招生宣传培训的通知</td><td>培训通知</td><td>全部招生人员</td><td>2026-05-08</td><td><span class="status ok">已发布</span></td></tr>
+                <tr><td>优秀招生组评选材料提交提醒</td><td>评优评奖</td><td>招生组组长</td><td>2026-05-02</td><td><span class="status pending">待发布</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const modules = [
+      { id: "dashboard", title: "工作台总览", crumb: "招生办管理员 / 全校招生宣传数据", icon: "总", count: "24" },
+      { id: "team", title: "招生队伍管理", crumb: "招生人员、招生组、人员绑定、评分和登录历史", icon: "队" },
+      { id: "activities", title: "招生活动管理", crumb: "线下活动、线上活动、媒体亮相、宣传动态和咨询群", icon: "活" },
+      { id: "volunteer", title: "志愿者回母校活动", crumb: "活动管理、报名审批、材料反馈和活动总结", icon: "志" },
+      { id: "resources", title: "协同资源共享", crumb: "宣传资料、培训资料、慕课资源、专家库和知识问答", icon: "资" },
+      { id: "data", title: "招生数据汇总", crumb: "录取分数、招生计划、生源中学、新生名单和优秀学生", icon: "数" },
+      { id: "office", title: "高效办公", crumb: "费用报销、招生总结、在线考试、考核评分和开票信息", icon: "办", count: "8" },
+      { id: "students", title: "潜在生源管理", crumb: "潜在生源、回访信息、招生快讯和数据统计", icon: "生" },
+      { id: "notices", title: "通知公告管理", crumb: "通知公告发布、撤销和栏目管理", icon: "告" }
+    ];
+
+    const activities = [
+      ["济南重点中学宣讲", "线下活动", "山东", "赵明", "已发布"],
+      ["高考志愿填报直播", "线上活动", "河南", "李青", "待审批"],
+      ["省台招生政策访谈", "媒体亮相", "河北", "陈雨", "已发布"],
+      ["青岛高校联合咨询会", "线下活动", "山东", "赵明", "草稿"],
+      ["专业解读云课堂", "线上活动", "江苏", "孙宁", "已发布"]
+    ];
+
+    const todos = [
+      ["线上活动申请待审批", "李青提交 / 河南招生组 / 今天 09:20", "审批"],
+      ["志愿者报名材料待审核", "寒假回母校活动 / 36 组待处理", "处理"],
+      ["费用报销待招办确认", "济南宣讲差旅报销 / 2,860 元", "审批"],
+      ["宣传资料待发布", "2026 报考指南 PDF / 面向全部招生组", "发布"]
+    ];
+
+    const nav = document.getElementById("nav");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const largeModeToggle = document.getElementById("largeModeToggle");
+
+    modules.forEach((item, index) => {
+      if (index === 0) {
+        const groupTitle = document.createElement("div");
+        groupTitle.className = "nav-title";
+        groupTitle.textContent = "功能模块";
+        nav.appendChild(groupTitle);
+      }
+      const btn = document.createElement("button");
+      btn.className = `nav-btn ${index === 0 ? "active" : ""}`;
+      btn.dataset.page = item.id;
+      btn.innerHTML = `<span class="nav-icon">${item.icon}</span><span>${item.title}</span>${item.count ? `<span class="nav-count">${item.count}</span>` : "<span></span>"}`;
+      nav.appendChild(btn);
+
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.title;
+      mobileMenu.appendChild(option);
+    });
+
+    function switchPage(id) {
+      const item = modules.find(m => m.id === id) || modules[0];
+      document.querySelectorAll(".page").forEach(page => page.classList.toggle("hidden", page.id !== item.id));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.page === item.id));
+      document.getElementById("pageTitle").textContent = item.title;
+      document.getElementById("crumb").textContent = item.crumb;
+      document.getElementById("mainAction").textContent = item.id === "students" ? "新增学生" : item.id === "notices" ? "新建公告" : item.id === "resources" ? "上传资料" : "新增活动";
+      mobileMenu.value = item.id;
+    }
+
+    nav.addEventListener("click", event => {
+      const btn = event.target.closest(".nav-btn");
+      if (btn) switchPage(btn.dataset.page);
+    });
+    mobileMenu.addEventListener("change", event => switchPage(event.target.value));
+
+    function setLargeMode(enabled) {
+      document.body.classList.toggle("large-mode", enabled);
+      largeModeToggle.checked = enabled;
+      localStorage.setItem("admissionLargeMode", enabled ? "1" : "0");
+    }
+
+    largeModeToggle.addEventListener("change", event => setLargeMode(event.target.checked));
+
+    function statusClass(status) {
+      if (status === "已发布" || status === "通过" || status === "已归档") return "ok";
+      if (status === "待审批") return "pending";
+      return "draft";
+    }
+
+    function renderActivities(filter = "all") {
+      const tbody = document.getElementById("activityRows");
+      tbody.innerHTML = "";
+      activities
+        .filter(row => filter === "all" || row[1] === filter)
+        .forEach(row => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td><span class="status ${statusClass(row[4])}">${row[4]}</span></td><td><button class="btn small">查看</button></td>`;
+          tbody.appendChild(tr);
+        });
+    }
+
+    document.querySelector("[data-tabs='activityType']").addEventListener("click", event => {
+      const tab = event.target.closest(".tab");
+      if (!tab) return;
+      event.currentTarget.querySelectorAll(".tab").forEach(item => item.classList.remove("active"));
+      tab.classList.add("active");
+      renderActivities(tab.dataset.filter);
+    });
+
+    function renderTodos() {
+      const list = document.getElementById("todoList");
+      list.innerHTML = todos.map(item => `<div class="task"><span class="dot"></span><p>${item[0]}<span>${item[1]}</span></p><button class="btn small">${item[2]}</button></div>`).join("");
+    }
+
+    function renderCalendar() {
+      const calendar = document.getElementById("calendar");
+      const activeDays = { 3: 2, 6: 1, 8: 4, 12: 3, 16: 1, 19: 2, 22: 5, 27: 1, 30: 2 };
+      calendar.innerHTML = "";
+      for (let i = 1; i <= 35; i++) {
+        const day = document.createElement("div");
+        day.className = activeDays[i] ? "day has" : "day";
+        day.dataset.count = activeDays[i] || "";
+        day.textContent = i <= 31 ? i : "";
+        calendar.appendChild(day);
+      }
+    }
+
+    document.getElementById("globalSearch").addEventListener("input", event => {
+      const keyword = event.target.value.trim();
+      if (!keyword) {
+        renderActivities("all");
+        return;
+      }
+      const tbody = document.getElementById("activityRows");
+      tbody.innerHTML = "";
+      activities
+        .filter(row => row.join("").includes(keyword))
+        .forEach(row => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td><span class="status ${statusClass(row[4])}">${row[4]}</span></td><td><button class="btn small">查看</button></td>`;
+          tbody.appendChild(tr);
+        });
+      switchPage("dashboard");
+    });
+
+    document.getElementById("mainAction").addEventListener("click", () => {
+      const title = document.getElementById("pageTitle").textContent;
+      alert(`${title}：这里是纯前端原型，实际项目可接入后端接口保存数据。`);
+    });
+
+    renderActivities();
+    renderTodos();
+    renderCalendar();
+    setLargeMode(localStorage.getItem("admissionLargeMode") === "1");
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --ink: #172033;
+  --muted: #667085;
+  --line: #dbe3ef;
+  --brand: #1262b3;
+  --brand-2: #1f7ab8;
+  --ok: #14804a;
+  --warn: #b7791f;
+  --danger: #c2410c;
+  --soft-blue: #e9f2ff;
+  --soft-amber: #fff5df;
+  --soft-red: #fff0eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, rgba(18, 98, 179, .08), transparent 340px),
+    var(--bg);
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.brand-mark {
+  position: relative;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d8f0ff 0%, #8fc8ff 58%, #4fb6b8 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.42), 0 10px 22px rgba(0,0,0,.16);
+}
+
+.brand-mark::before {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  height: 18px;
+  border: 4px solid #0b2f52;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 9px;
+  width: 28px;
+  height: 18px;
+  background: #0b2f52;
+  clip-path: polygon(50% 0, 100% 42%, 50% 84%, 0 42%);
+  box-shadow: 0 13px 0 -4px rgba(11,47,82,.9);
+}
+
+.brand-spark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: -16px 21px 0 -2px #ffffff;
+}
+
+.large-mode {
+  font-size: 18px;
+}
+
+.large-mode h1 {
+  font-size: 30px;
+}
+
+.large-mode .crumb {
+  font-size: 16px;
+}
+
+.large-mode .search {
+  height: 48px;
+  font-size: 18px;
+}
+
+.large-mode .btn {
+  min-height: 46px;
+  padding-right: 17px;
+  padding-left: 17px;
+  font-size: 18px;
+}
+
+.large-mode .btn-small {
+  min-height: 38px;
+  padding-right: 13px;
+  padding-left: 13px;
+  font-size: 16px;
+}
+
+.large-mode .metric-label {
+  font-size: 16px;
+}
+
+.large-mode .metric-value {
+  font-size: 34px;
+}
+
+.large-mode .metric-note {
+  font-size: 15px;
+}
+
+.large-mode .panel-title {
+  font-size: 22px;
+}
+
+.large-mode .tab-btn {
+  min-height: 40px;
+  padding-right: 16px;
+  padding-left: 16px;
+  font-size: 18px;
+}
+
+.large-mode table {
+  font-size: 17px;
+}
+
+.large-mode th,
+.large-mode td {
+  padding: 16px 12px;
+}
+
+.large-mode .status-pill {
+  min-height: 30px;
+  padding-right: 11px;
+  padding-left: 11px;
+  font-size: 15px;
+}
+
+.large-mode .calendar-day {
+  height: 70px;
+  font-size: 17px;
+}
+
+.large-mode .task-title {
+  font-size: 17px;
+}
+
+.large-mode .task-meta {
+  font-size: 15px;
+}
+
+.large-mode .trend-row {
+  grid-template-columns: 96px 1fr 56px;
+  font-size: 18px;
+}
+
+.large-mode .trend-track {
+  height: 13px;
+}
